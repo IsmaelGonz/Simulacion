@@ -1,0 +1,43 @@
+VERIFICACIÓN DE LA PRÁCTICA APE 008
+======================================
+
+fecha: 2026-11-27T08:36:01
+tamano_muestra: 10000
+semilla: 20261127
+lambda_actual: 0.5
+botones_invocados: 26
+
+uniformes_10000: OK
+uniformes_en_intervalo: OK
+lambda_valido: OK
+exponenciales_no_negativos: OK
+exponenciales_10000: OK
+media_teorica_correcta: OK
+varianza_teorica_correcta: OK
+errores_no_negativos: OK
+comparacion_tres_lambdas: OK
+uniformes_exactamente_10000: OK
+uniformes_intervalo_abierto: OK
+exponenciales_exactamente_10000: OK
+exponenciales_no_negativos_verificados: OK
+lambdas_obligatorios: OK
+muestra_uniforme_comun_entre_lambdas: OK
+medias_teoricas_correctas: OK
+varianzas_teoricas_correctas: OK
+errores_porcentuales_correctos: OK
+datos_grafica_finitos: OK
+controlador_inicia_simulacion: OK
+estado_sin_error_tras_inicio: OK
+cuatro_secciones: OK
+figuras_con_ejes: OK
+tabla_uniformes_10_filas: OK
+tabla_transformada_10_filas: OK
+tabla_comparativa_3_filas: OK
+botones_operativos: OK
+valida_lambda_cero: OK
+valida_lambda_negativo: OK
+archivos_csv_generados: OK
+graficas_generadas: OK
+comunicacion_mvc: OK
+
+PRUEBAS APROBADAS: 32/32

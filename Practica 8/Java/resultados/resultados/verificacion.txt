@@ -1,0 +1,40 @@
+VERIFICACIÓN DE LA PRÁCTICA APE 008 — JAVA
+==========================================
+
+fecha=2026-11-27T08:33:32
+tamaño_muestra=10000
+semilla=aleatoria
+lambda_actual=0.500000
+lambdas_comparados=0.5, 1, 2
+interfaz=Swing con 4 secciones
+
+uniformes_10000: OK
+uniformes_en_intervalo: OK
+lambda_valido: OK
+exponenciales_no_negativos: OK
+exponenciales_10000: OK
+media_teorica_correcta: OK
+varianza_teorica_correcta: OK
+errores_no_negativos: OK
+comparacion_tres_lambdas: OK
+muestra_uniforme_comun: OK
+inicio_simulacion_inicial: OK
+boton_generar_uniformes: OK
+boton_transformar: OK
+boton_calcular_estadisticas: OK
+boton_mostrar_graficas: OK
+boton_comparar_lambdas: OK
+boton_nueva_simulacion: OK
+rechaza_lambda_cero: OK
+rechaza_lambda_negativo: OK
+rechaza_lambda_no_numerico: OK
+interfaz_cuatro_secciones: OK
+interfaz_once_botones: OK
+graficas_con_datos: OK
+tabla_comparativa_tres_filas: OK
+archivo_tabla_comparativa: OK
+archivo_resumen_estadistico: OK
+archivo_primeros_valores: OK
+archivos_graficas_png: OK
+
+PRUEBAS APROBADAS: 28/28

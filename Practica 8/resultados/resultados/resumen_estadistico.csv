@@ -1,0 +1,3 @@
+distribucion,lambda,cantidad,media_experimental,varianza_experimental,minimo,maximo
+uniforme U(0,1),, 10000,0.5042781875,0.0829933777,0.0000262992,0.9998897005
+exponencial Exp(lambda),0.5000000000,10000,2.0212991749,3.9641342064,0.0000525991,18.2246230030

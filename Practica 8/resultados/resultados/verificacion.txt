@@ -1,0 +1,21 @@
+VERIFICACIÓN DE LA PRÁCTICA APE 008 — JAVA
+==========================================
+
+fecha=2026-11-27T08:45:13
+tamaño_muestra=10000
+semilla=aleatoria
+lambda_actual=0.500000
+lambdas_comparados=0.500000, 1.00000, 2.00000
+
+uniformes_10000: OK
+uniformes_en_intervalo: OK
+lambda_valido: OK
+exponenciales_no_negativos: OK
+exponenciales_10000: OK
+media_teorica_correcta: OK
+varianza_teorica_correcta: OK
+errores_no_negativos: OK
+comparacion_tres_lambdas: OK
+muestra_uniforme_comun: OK
+
+PRUEBAS APROBADAS: 10/10
