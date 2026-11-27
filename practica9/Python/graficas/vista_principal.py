@@ -22,6 +22,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 import numpy as np
 
+from graficas.figuras_comparativas import FigurasComparativas
 from models.modelo_aceptacion_rechazo import (
     Distribucion,
     ModeloAceptacionRechazo,
@@ -31,9 +32,11 @@ from models.modelo_aceptacion_rechazo import (
 if TYPE_CHECKING:
     from controller.controlador_simulacion import ControladorSimulacion
 
-RUTA_RESULTADOS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
+DIRECTORIO_PROYECTO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RUTA_RESULTADOS = os.path.join(DIRECTORIO_PROYECTO, "results")
 RUTA_GRAFICAS = os.path.join(RUTA_RESULTADOS, "graficas")
 RUTA_TABLA = os.path.join(RUTA_RESULTADOS, "resultados", "tabla_resultados.csv")
+RUTA_FIGURAS_COMPARATIVAS = os.path.join(DIRECTORIO_PROYECTO, "resultados")
 
 COLORES = {
     "azul": "#1e4078",
@@ -53,6 +56,9 @@ class VistaPrincipal(tk.Tk):
         self.controlador = controlador
         self.resultados: list[ResultadoSimulacion] = []
         self.modelo_graficas = ModeloAceptacionRechazo()
+        self.figuras_comparativas = FigurasComparativas(self.modelo_graficas)
+        self.figuras_comp: dict[Distribucion, Figure] = {}
+        self.canvas_comp: dict[Distribucion, FigureCanvasTkAgg] = {}
 
         self.title("Práctica 9 — Método de aceptación-rechazo de Von Neumann")
         self.geometry("1280x920")
@@ -204,6 +210,17 @@ class VistaPrincipal(tk.Tk):
             self._dibujar_vacio(figura, "Ejecute una simulación para generar esta gráfica.", nombre)
             lienzo.draw()
 
+        self.figuras_comp = self.figuras_comparativas.crear_figuras()
+        for distribucion in Distribucion:
+            pestana = ttk.Frame(self.notebook)
+            self.notebook.add(pestana, text=f"Figura f(x) = {distribucion.formula} — 6 paneles")
+            pestana.columnconfigure(0, weight=1)
+            pestana.rowconfigure(0, weight=1)
+            lienzo = FigureCanvasTkAgg(self.figuras_comp[distribucion], master=pestana)
+            lienzo.get_tk_widget().grid(row=0, column=0, sticky="nsew")
+            self.canvas_comp[distribucion] = lienzo
+            lienzo.draw()
+
     def _crear_tabla(self, padre: ttk.Frame) -> None:
         marco = ttk.LabelFrame(padre, text=" Tabla comparativa de experimentos ", padding=8)
         marco.grid(row=4, column=0, sticky="ew")
@@ -291,6 +308,15 @@ class VistaPrincipal(tk.Tk):
         except Exception as ex:
             self._informar_error_interno("No se pudieron actualizar los resultados y las gráficas", ex)
 
+    def mostrar_figuras(self, resultados: list[ResultadoSimulacion]) -> None:
+        try:
+            self.figuras_comparativas.actualizar(self.figuras_comp, resultados)
+            self.figuras_comparativas.guardar(self.figuras_comp, RUTA_FIGURAS_COMPARATIVAS)
+            for lienzo in self.canvas_comp.values():
+                lienzo.draw_idle()
+        except Exception as ex:
+            self._informar_error_interno("No se pudieron generar las figuras comparativas", ex)
+
     def mostrar_detalle(self, resultado: ResultadoSimulacion | None) -> None:
         if resultado is None:
             for variable in self.tarjetas_vars:
@@ -324,6 +350,9 @@ class VistaPrincipal(tk.Tk):
             self.mostrar_detalle(None)
             self._dibujar_vacio(self.figuras["Comparación de eficiencia"], "Sin datos de eficiencia.",
                                 "Comparación de eficiencia")
+            self.figuras_comparativas.actualizar(self.figuras_comp, [])
+            for lienzo in self.canvas_comp.values():
+                lienzo.draw_idle()
         except Exception as ex:
             self._informar_error_interno("No se pudo limpiar los resultados", ex)
 

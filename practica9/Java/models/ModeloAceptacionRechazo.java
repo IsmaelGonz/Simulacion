@@ -74,17 +74,36 @@ public final class ModeloAceptacionRechazo {
         private final double media;
         private final double desviacion;
         private final long semilla;
+        private final double[] candidatosX;
+        private final double[] candidatosU;
+        private final double[] candidatosMU;
+        private final boolean[] estadosAceptacion;
 
-        private Resultado(Distribucion distribucion, int candidatosGenerados, int aceptados,
-                          double[] valoresAceptados, long semilla) {
+        private Resultado(Distribucion distribucion, int candidatosGenerados,
+                          double[] candidatosX, double[] candidatosU,
+                          boolean[] estadosAceptacion, long semilla) {
             this.distribucion = distribucion;
             this.candidatosGenerados = candidatosGenerados;
-            this.aceptados = aceptados;
-            this.rechazados = candidatosGenerados - aceptados;
+            this.candidatosX = Arrays.copyOf(candidatosX, candidatosGenerados);
+            this.candidatosU = Arrays.copyOf(candidatosU, candidatosGenerados);
+            this.candidatosMU = new double[candidatosGenerados];
+            this.estadosAceptacion = Arrays.copyOf(estadosAceptacion, candidatosGenerados);
+
+            double[] aceptadosValores = new double[candidatosGenerados];
+            int contadorAceptados = 0;
+            for (int i = 0; i < candidatosGenerados; i++) {
+                this.candidatosMU[i] = distribucion.getConstanteM() * this.candidatosU[i];
+                if (this.estadosAceptacion[i]) {
+                    aceptadosValores[contadorAceptados++] = this.candidatosX[i];
+                }
+            }
+
+            this.aceptados = contadorAceptados;
+            this.rechazados = candidatosGenerados - contadorAceptados;
             this.eficienciaExperimental = candidatosGenerados == 0
-                    ? 0.0 : 100.0 * aceptados / candidatosGenerados;
+                    ? 0.0 : 100.0 * contadorAceptados / candidatosGenerados;
             this.eficienciaTeorica = distribucion.eficienciaTeorica();
-            this.valoresAceptados = Arrays.copyOf(valoresAceptados, aceptados);
+            this.valoresAceptados = Arrays.copyOf(aceptadosValores, contadorAceptados);
             this.media = calcularMedia(this.valoresAceptados);
             this.desviacion = calcularDesviacion(this.valoresAceptados, this.media);
             this.semilla = semilla;
@@ -134,6 +153,22 @@ public final class ModeloAceptacionRechazo {
             return semilla;
         }
 
+        public double[] getCandidatosX() {
+            return Arrays.copyOf(candidatosX, candidatosX.length);
+        }
+
+        public double[] getCandidatosU() {
+            return Arrays.copyOf(candidatosU, candidatosU.length);
+        }
+
+        public double[] getCandidatosMU() {
+            return Arrays.copyOf(candidatosMU, candidatosMU.length);
+        }
+
+        public boolean[] getEstadosAceptacion() {
+            return Arrays.copyOf(estadosAceptacion, estadosAceptacion.length);
+        }
+
         public boolean esConsistente() {
             return aceptados + rechazados == candidatosGenerados;
         }
@@ -155,30 +190,51 @@ public final class ModeloAceptacionRechazo {
         }
 
         Random random = semilla == null ? new Random() : new Random(semilla);
-        double[] aceptados = new double[candidatos];
-        int contadorAceptados = 0;
+        double[] candidatosX = new double[candidatos];
+        double[] candidatosU = new double[candidatos];
+        boolean[] estadosAceptacion = new boolean[candidatos];
 
         for (int i = 0; i < candidatos; i++) {
-            double x = random.nextDouble();
-            double u = random.nextDouble();
-            double r = distribucion.probabilidadAceptacion(x);
-            if (u <= r) {
-                aceptados[contadorAceptados++] = x;
+            candidatosX[i] = random.nextDouble();
+            candidatosU[i] = random.nextDouble();
+            double mu = distribucion.getConstanteM() * candidatosU[i];
+            if (mu <= distribucion.densidad(candidatosX[i])) {
+                estadosAceptacion[i] = true;
             }
         }
 
-        return new Resultado(distribucion, candidatos, contadorAceptados, aceptados,
-                semilla == null ? -1 : semilla);
+        return new Resultado(distribucion, candidatos, candidatosX, candidatosU,
+                estadosAceptacion, semilla == null ? -1 : semilla);
     }
 
     public List<Resultado> ejecutarExperimentosObligatorios(Long semilla) {
+        return ejecutarExperimentosObligatorios(semilla, null);
+    }
+
+    public List<Resultado> ejecutarExperimentosObligatorios(Long semilla,
+                                                            Resultado resultadoAReutilizar) {
         List<Resultado> resultados = new ArrayList<>();
         for (Distribucion distribucion : Distribucion.values()) {
             for (int candidatos : CANTIDADES_OBLIGATORIAS) {
-                resultados.add(simular(distribucion, candidatos, semilla));
+                if (esReutilizable(resultadoAReutilizar, distribucion, candidatos, semilla)) {
+                    resultados.add(resultadoAReutilizar);
+                } else {
+                    resultados.add(simular(distribucion, candidatos, semilla));
+                }
             }
         }
         return resultados;
+    }
+
+    private boolean esReutilizable(Resultado resultado, Distribucion distribucion,
+                                   int candidatos, Long semilla) {
+        if (resultado == null || resultado.getDistribucion() != distribucion
+                || resultado.getCandidatosGenerados() != candidatos) {
+            return false;
+        }
+        return semilla == null
+                ? resultado.getSemilla() < 0
+                : resultado.getSemilla() == semilla.longValue();
     }
 
     public double[][] prepararHistograma(Resultado resultado, int binCount) {

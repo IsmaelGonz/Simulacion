@@ -11,6 +11,16 @@ import java.util.List;
 
 public class ControladorSimulacion {
 
+    private static final class PaqueteSimulacion {
+        private final List<Resultado> resultados;
+        private final List<Resultado> resultadosGraficas;
+
+        private PaqueteSimulacion(List<Resultado> resultados, List<Resultado> resultadosGraficas) {
+            this.resultados = resultados;
+            this.resultadosGraficas = resultadosGraficas;
+        }
+    }
+
     private final ModeloAceptacionRechazo modelo;
     private VistaPrincipal vista;
 
@@ -38,7 +48,8 @@ public class ControladorSimulacion {
             Long semilla = validarSemilla(textoSemilla);
             ejecutarEnSegundoPlano(() -> {
                 Resultado resultado = modelo.simular(distribucion, candidatos, semilla);
-                return List.of(resultado);
+                List<Resultado> figuras = modelo.ejecutarExperimentosObligatorios(semilla, resultado);
+                return new PaqueteSimulacion(List.of(resultado), figuras);
             }, "Simulación completada: " + distribucion.getEtiqueta());
         } catch (IllegalArgumentException ex) {
             vista.mostrarError(ex.getMessage());
@@ -48,8 +59,10 @@ public class ControladorSimulacion {
     public void ejecutarTodosLosExperimentos(String textoSemilla) {
         try {
             Long semilla = validarSemilla(textoSemilla);
-            ejecutarEnSegundoPlano(() -> modelo.ejecutarExperimentosObligatorios(semilla),
-                    "Se ejecutaron los 6 experimentos obligatorios.");
+            ejecutarEnSegundoPlano(() -> {
+                List<Resultado> resultados = modelo.ejecutarExperimentosObligatorios(semilla);
+                return new PaqueteSimulacion(resultados, resultados);
+            }, "Se ejecutaron los 6 experimentos obligatorios.");
         } catch (IllegalArgumentException ex) {
             vista.mostrarError(ex.getMessage());
         }
@@ -87,12 +100,12 @@ public class ControladorSimulacion {
         }
     }
 
-    private void ejecutarEnSegundoPlano(java.util.concurrent.Callable<List<Resultado>> tarea,
+    private void ejecutarEnSegundoPlano(java.util.concurrent.Callable<PaqueteSimulacion> tarea,
                                         String mensajeFinal) {
         vista.establecerEstado("Ejecutando simulación... por favor espere.");
-        SwingWorker<List<Resultado>, Void> worker = new SwingWorker<>() {
+        SwingWorker<PaqueteSimulacion, Void> worker = new SwingWorker<>() {
             @Override
-            protected List<Resultado> doInBackground() {
+            protected PaqueteSimulacion doInBackground() {
                 try {
                     return tarea.call();
                 } catch (Exception ex) {
@@ -103,10 +116,12 @@ public class ControladorSimulacion {
             @Override
             protected void done() {
                 try {
-                    List<Resultado> resultados = get();
-                    vista.mostrarResultados(resultados);
+                    PaqueteSimulacion paquete = get();
+                    vista.mostrarResultados(paquete.resultados);
+                    vista.mostrarFiguras(paquete.resultadosGraficas);
                     vista.establecerEstado(mensajeFinal);
-                    verificarConsistencia(resultados);
+                    verificarConsistencia(paquete.resultados);
+                    verificarConsistencia(paquete.resultadosGraficas);
                 } catch (Exception ex) {
                     Throwable causa = ex.getCause() == null ? ex : ex.getCause();
                     vista.mostrarError("No se pudo completar la simulación: " + causa.getMessage());

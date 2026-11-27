@@ -52,8 +52,8 @@ Si `U ≤ R` se acepta `X`; en caso contrario se rechaza.
 
 | Distribución | `f(x)` en `[0,1]` | `M` | Criterio | `ET` |
 |---|---|---:|---|---:|
-| 1 | `2x` | 2 | `U ≤ X` | 50.00 % |
-| 2 (complementaria) | `3x²` | 3 | `U ≤ X²` | 33.33 % |
+| 1 | `2x` | 2 | `M · U ≤ 2X` | 50.00 % |
+| 2 (complementaria) | `3x²` | 3 | `M · U ≤ 3X²` | 33.33 % |
 
 Ambas densidades están normalizadas en `[0,1]`: `∫2x dx = 1` y `∫3x² dx = 1`, por lo que `E[X] = 2/3 ≈ 0.6667` y `E[X] = 3/4 = 0.75`, respectivamente.
 
@@ -65,6 +65,8 @@ Ambas densidades están normalizadas en `[0,1]`: `∫2x dx = 1` y `∫3x² dx = 
 - Cinco indicadores: candidatos, aceptados, rechazados, eficiencia experimental y eficiencia teórica.
 - Tabla comparativa con la diferencia de eficiencias.
 - Tres gráficas: densidad e histograma, aceptados y rechazados, y comparación de eficiencia.
+- Dos figuras comparativas de seis paneles (2 × 3): histogramas normalizados en la fila superior y diagramas de dispersión `X` frente a `M · U` en la inferior, una figura por distribución.
+- Conservación de `X`, `U`, `M · U` y estado de aceptación para cada candidato, sin regenerar aleatorios en la vista.
 - Validación visible de entradas y verificación de la invariante `aceptados + rechazados = N`.
 - Ejecución en segundo plano (`SwingWorker` en Java, `threading.Thread` en Python).
 
@@ -131,14 +133,14 @@ No requiere dependencias ni creación de entorno virtual. Desde `practica9/Java`
 
 ```powershell
 cd Java
-javac -encoding UTF-8 -d out Main.java models\ModeloAceptacionRechazo.java graficas\VistaPrincipal.java controller\ControladorSimulacion.java
+javac -encoding UTF-8 -d out Main.java models\ModeloAceptacionRechazo.java graficas\VistaPrincipal.java graficas\FigurasComparativasPanel.java controller\ControladorSimulacion.java
 ```
 
 **Linux / macOS:**
 
 ```bash
 cd Java
-javac -encoding UTF-8 -d out Main.java models/ModeloAceptacionRechazo.java graficas/VistaPrincipal.java controller/ControladorSimulacion.java
+javac -encoding UTF-8 -d out Main.java models/ModeloAceptacionRechazo.java graficas/VistaPrincipal.java graficas/FigurasComparativasPanel.java controller/ControladorSimulacion.java
 ```
 
 La compilación genera los `.class` en `Java/out/`. No es necesario crear esa carpeta manualmente.
@@ -189,7 +191,7 @@ Se introducen en la interfaz; no requieren editar archivos.
 | Número de candidatos (N) | Entero positivo; en Java el selector permite de 1 a 20 000 000 | `1000` |
 | Semilla | Entero opcional; vacío = generador aleatorio | `20261127` |
 
-Los experimentos obligatorios usan fijamente `N = 1000, 5000, 10000` definido en el modelo (`CANTIDADES_OBLIGATORIAS` / `CANTIDADES_OBLIGATORIAS`).
+Los experimentos obligatorios usan fijamente `N = 1000, 5000, 10000`, definidos en el modelo (`CANTIDADES_OBLIGATORIAS` en Python y `CANTIDADES_OBLIGATORIAS` en Java).
 
 ### Archivos de configuración
 
@@ -198,6 +200,8 @@ Los experimentos obligatorios usan fijamente `N = 1000, 5000, 10000` definido en
 | `Python/requirements.txt` | Versiones mínimas de NumPy y Matplotlib |
 | `Python/main.py` | Selecciona el backend `TkAgg` y conecta modelo, vista y controlador |
 | `Python/graficas/vista_principal.py` | Define las rutas de salida de gráficas y CSV |
+| `Python/graficas/figuras_comparativas.py` | Construye y guarda las dos figuras de seis paneles |
+| `Java/graficas/FigurasComparativasPanel.java` | Dibuja y guarda las dos figuras de seis paneles |
 
 ### Salidas generadas
 
@@ -207,8 +211,12 @@ Los experimentos obligatorios usan fijamente `N = 1000, 5000, 10000` definido en
 | `Python/results/graficas/aceptados_y_rechazados.png` | Conteos y porcentajes de aceptación |
 | `Python/results/graficas/comparacion_eficiencia.png` | Eficiencia experimental frente a teórica |
 | `Python/results/resultados/tabla_resultados.csv` | Tabla separada por punto y coma, con encabezado |
+| `Python/resultados/grafica_distribucion_2x.png` | Figura de seis paneles para `f(x) = 2x` |
+| `Python/resultados/grafica_distribucion_3x2.png` | Figura de seis paneles para `f(x) = 3x²` |
+| `Java/resultados/grafica_distribucion_2x.png` | Figura de seis paneles para `f(x) = 2x` |
+| `Java/resultados/grafica_distribucion_3x2.png` | Figura de seis paneles para `f(x) = 3x²` |
 
-En Python, cada actualización de resultados sobrescribe el CSV; **Limpiar resultados** elimina ese CSV y vacía tabla, tarjetas y gráficas. Los PNG se regeneran al dibujar, pero la limpieza no los borra.
+Las figuras comparativas se guardan automáticamente tras cada simulación. En Python, cada actualización de resultados sobrescribe el CSV; **Limpiar resultados** elimina ese CSV, vacía tabla, tarjetas y gráficas, y deja las figuras comparativas en estado vacío sin borrar los PNG ya exportados. Java guarda sus PNG en `Java/resultados/` cuando se ejecuta desde `Java/`, tal como indican los comandos de esta guía.
 
 ### Seguridad
 
@@ -253,9 +261,13 @@ La aplicación es una ventana de escritorio; **no inicia servidor ni expone URL 
 1. Elegir la distribución en el desplegable.
 2. Introducir `N` (por ejemplo, `1000`) y, opcionalmente, una semilla (por ejemplo, `20261127`).
 3. Pulsar **Ejecutar simulación** para una sola configuración, o **Ejecutar todos los experimentos** para generar las seis filas obligatorias.
-4. Revisar las cinco tarjetas y las tres pestañas de gráficas.
-5. Consultar la tabla comparativa; la columna de diferencia muestra `E − ET`.
-6. Pulsar **Limpiar resultados** para reiniciar la vista.
+4. Revisar las cinco tarjetas y las tres gráficas originales.
+5. Abrir la pestaña **Figuras 2x / 3x² (6 paneles)** en Java, o las pestañas **Figura f(x) = 2x — 6 paneles** y **Figura f(x) = 3x² — 6 paneles** en Python.
+6. En cada figura, comparar los histogramas normalizados de la fila superior con los diagramas `X` frente a `M · U` de la inferior; verde = aceptados, rojo = rechazados, negro = `f(x)` y azul discontinuo = `M · g(x)`.
+7. Consultar la tabla comparativa; la columna de diferencia muestra `E − ET`.
+8. Pulsar **Limpiar resultados** para reiniciar la vista.
+
+Tras cualquier simulación se calculan las seis configuraciones obligatorias para alimentar las figuras. Si la simulación individual coincide con una de esas configuraciones, se reutiliza exactamente; si no, se generan experimentos adicionales reales con la misma semilla cuando se proporciona una.
 
 ### Comandos adicionales
 
@@ -276,11 +288,15 @@ practica9/
 ├── Java/
 │   ├── Main.java                              # Punto de entrada; delega en el controlador
 │   ├── models/
-│   │   └── ModeloAceptacionRechazo.java       # Densidades, muestreo, estadísticas e histogramas
+│   │   └── ModeloAceptacionRechazo.java       # Muestreo, estados X/U/M·U y estadísticas
 │   ├── controller/
 │   │   └── ControladorSimulacion.java         # Validación, SwingWorker y coordinación MVC
-│   └── graficas/
-│       └── VistaPrincipal.java                # Swing: controles, tabla, tarjetas y Graphics2D
+│   ├── graficas/
+│   │   ├── VistaPrincipal.java                # Swing: controles, tabla, tarjetas y Graphics2D
+│   │   └── FigurasComparativasPanel.java      # Dos figuras de 2 × 3 paneles y exportación PNG
+│   └── resultados/
+│       ├── grafica_distribucion_2x.png
+│       └── grafica_distribucion_3x2.png
 ├── Python/
 │   ├── main.py                                # Backend TkAgg y ensamblado MVC
 │   ├── requirements.txt                       # numpy>=1.24, matplotlib>=3.7
@@ -292,14 +308,18 @@ practica9/
 │   │   └── controlador_simulacion.py          # Validación, hilo de trabajo y cola de resultados
 │   ├── graficas/
 │   │   ├── __init__.py
-│   │   └── vista_principal.py                 # Tkinter, Matplotlib, tabla y exportación
-│   └── results/
-│       ├── graficas/
-│       │   ├── distribucion_e_histograma.png
-│       │   ├── aceptados_y_rechazados.png
-│       │   └── comparacion_eficiencia.png
-│       └── resultados/
-│           └── tabla_resultados.csv
+│   │   ├── vista_principal.py                 # Tkinter, Matplotlib, tabla y exportación
+│   │   └── figuras_comparativas.py            # Dos figuras de 2 × 3 paneles y exportación PNG
+│   ├── results/
+│   │   ├── graficas/
+│   │   │   ├── distribucion_e_histograma.png
+│   │   │   ├── aceptados_y_rechazados.png
+│   │   │   └── comparacion_eficiencia.png
+│   │   └── resultados/
+│   │       └── tabla_resultados.csv
+│   └── resultados/
+│       ├── grafica_distribucion_2x.png
+│       └── grafica_distribucion_3x2.png
 └── README.md
 ```
 
@@ -307,8 +327,8 @@ practica9/
 
 | Capa | Java | Python | Responsabilidad |
 |---|---|---|---|
-| Modelo | `models/ModeloAceptacionRechazo.java` | `models/modelo_aceptacion_rechazo.py` | Genera uniformes, aplica `U ≤ R`, cuenta aceptaciones, calcula eficiencias, media, desviación y datos de gráficas. Sin GUI. |
-| Vista | `graficas/VistaPrincipal.java` | `graficas/vista_principal.py` | Ventana, controles, tarjetas, tabla, pestañas y dibujo/exportación de gráficas. No duplica el algoritmo. |
+| Modelo | `models/ModeloAceptacionRechazo.java` | `models/modelo_aceptacion_rechazo.py` | Genera `X` y `U`, conserva `M · U` y el estado de cada candidato, aplica `M · U ≤ f(x)`, calcula eficiencias, media, desviación y datos de gráficas. Sin GUI. |
+| Vista | `graficas/VistaPrincipal.java` y `graficas/FigurasComparativasPanel.java` | `graficas/vista_principal.py` y `graficas/figuras_comparativas.py` | Ventana, controles, tarjetas, tabla, pestañas y dibujo/exportación de gráficas. Solo presenta datos ya calculados. |
 | Controlador | `controller/ControladorSimulacion.java` | `controller/controlador_simulacion.py` | Valida entradas, ejecuta en segundo plano, comprueba consistencia y actualiza la vista. |
 
 Los archivos `__init__.py` permiten importar los paquetes Python. No se incluyen en el árbol los cachés `__pycache__/` ni el directorio `out/` generado por `javac`.
@@ -319,7 +339,7 @@ Los archivos `__init__.py` permiten importar los paquetes Python. No se incluyen
 
 ### Resultados documentados
 
-Ejecución con semilla `20261127` registrada en la documentación previa. Los generadores de Java y Python son distintos, por lo que los conteos difieren ligeramente entre implementaciones, pero convergen a los valores teóricos.
+Ejecución con semilla `20261127` registrada en la documentación previa y verificada de nuevo tras la mejora de las gráficas. Los generadores de Java y Python son distintos, por lo que los conteos difieren ligeramente entre implementaciones, pero convergen a los valores teóricos.
 
 **Python (`numpy.default_rng`):**
 
@@ -355,6 +375,16 @@ La eficiencia de `2x` oscila alrededor del 50 % y la de `3x²` alrededor del 33.
 |---|---|---|
 | ![Densidad e histograma](Python/results/graficas/distribucion_e_histograma.png) | ![Aceptados y rechazados](Python/results/graficas/aceptados_y_rechazados.png) | ![Comparación de eficiencia](Python/results/graficas/comparacion_eficiencia.png) |
 
+### Figuras comparativas de seis paneles
+
+Cada figura usa `subplots` de 2 × 3: arriba, histogramas normalizados de los aceptados con la curva teórica; abajo, dispersión de todos los candidatos con `X` en el eje horizontal y `M · U` en el vertical. Los títulos muestran `N` y la eficiencia experimental. Las leyendas identifican aceptados (verde), rechazados (rojo), `f(x)` (negro) y `M · g(x)` (azul discontinuo).
+
+| Python — `f(x) = 2x` | Python — `f(x) = 3x²` |
+|---|---|
+| ![Figura 2x Python](Python/resultados/grafica_distribucion_2x.png) | ![Figura 3x² Python](Python/resultados/grafica_distribucion_3x2.png) |
+| Java — `f(x) = 2x` | Java — `f(x) = 3x²` |
+| ![Figura 2x Java](Java/resultados/grafica_distribucion_2x.png) | ![Figura 3x² Java](Java/resultados/grafica_distribucion_3x2.png) |
+
 ### Documentación de API y endpoints
 
 No aplica: ambos programas son aplicaciones de escritorio locales. No existe servidor, API REST ni endpoints HTTP en el código fuente.
@@ -362,11 +392,14 @@ No aplica: ambos programas son aplicaciones de escritorio locales. No existe ser
 ### Pruebas y validaciones
 
 - Compilación Java con `javac -encoding UTF-8 -d out ...`: verificada en este entorno con JDK 26.0.1, código de salida 0.
-- Ejecución de `java -cp out Main` y `java Main.java`: documentada como correcta en la versión anterior del README; requiere entorno gráfico.
+- Inicialización de la ventana Java con `VistaPrincipal`, controlador y las nuevas pestañas: `JAVA_GUI_INIT=OK`; la ejecución de `java -cp out Main` y `java Main.java` sigue documentada como correcta y requiere entorno gráfico.
 - Pruebas de interfaz Java documentadas: `JButton.doClick()` para `N = 1000/5000/10000`, seis experimentos, actualización de gráficas y limpieza de tabla.
-- Verificación sintáctica Python con `compileall`: documentada como correcta en la versión anterior del README.
+- Verificación sintáctica Python con `compileall` tras los cambios: código de salida 0. Inicialización de `VistaPrincipal` con su controlador y las nuevas pestañas: `PYTHON_GUI_INIT=OK`.
 - Pruebas de interfaz Python documentadas: `ttk.Button.invoke()`, cambio de distribución, semilla repetible, validaciones visibles y regeneración de los tres PNG; resultado registrado `PYTHON_UI_TESTS=ALL_PASS`.
 - Corrección documentada de la conexión MVC de Python: `main.py` llama a `vista.asignar_controlador(controlador)`; la vista usa `_controlador_activo()` para mostrar un error visible si falta el controlador, y el sondeo con `after()` se detiene al cerrar la ventana.
+- Verificación Python de las nuevas figuras: seis experimentos con semilla `20261127`, longitudes de `X`/`U`/`M · U`/estado iguales a `N`, `M · U = M × U`, colores según `M · U ≤ f(x)`, histogramas con área 1, curvas con extremos `0` y `M`, seis ejes por figura, leyendas con los límites `2` y `3`, y PNG exportados; resultado `PYTHON_FIGURES=ALL_PASS`.
+- Verificación Java equivalente con `FigurasComparativasPanel` en modo headless: mismas comprobaciones de datos y criterio, curvas teóricas, histogramas normalizados y PNG de 3000 × 1640 px; resultado `JAVA_FIGURES=ALL_PASS`.
+- Las eficiencias de las figuras coinciden con las tablas anteriores porque los paneles consumen los mismos objetos de resultado, sin recalcular aleatorios en la vista.
 
 ### Contribución
 

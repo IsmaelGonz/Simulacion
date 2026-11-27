@@ -8,7 +8,11 @@ import threading
 import traceback
 from typing import TYPE_CHECKING, Any
 
-from models.modelo_aceptacion_rechazo import Distribucion, ModeloAceptacionRechazo
+from models.modelo_aceptacion_rechazo import (
+    Distribucion,
+    ModeloAceptacionRechazo,
+    ResultadoSimulacion,
+)
 
 if TYPE_CHECKING:
     from graficas.vista_principal import VistaPrincipal
@@ -42,8 +46,13 @@ class ControladorSimulacion:
             self._informar_error("No se pudo preparar la simulación", ex)
             return
 
+        def tarea() -> tuple[list[ResultadoSimulacion], list[ResultadoSimulacion]]:
+            resultado = self.modelo.simular(distribucion, candidatos, semilla)
+            figuras = self.modelo.ejecutar_experimentos_obligatorios(semilla, resultado)
+            return [resultado], figuras
+
         self._en_segundo_plano(
-            lambda: [self.modelo.simular(distribucion, candidatos, semilla)],
+            tarea,
             f"Simulación completada: {distribucion.etiqueta}",
         )
 
@@ -54,8 +63,12 @@ class ControladorSimulacion:
             self._informar_error("No se pudieron preparar los experimentos", ex)
             return
 
+        def tarea() -> tuple[list[ResultadoSimulacion], list[ResultadoSimulacion]]:
+            resultados = self.modelo.ejecutar_experimentos_obligatorios(semilla)
+            return resultados, resultados
+
         self._en_segundo_plano(
-            lambda: self.modelo.ejecutar_experimentos_obligatorios(semilla),
+            tarea,
             "Se ejecutaron los 6 experimentos obligatorios.",
         )
 
@@ -89,11 +102,14 @@ class ControladorSimulacion:
 
         def procesar() -> None:
             try:
-                resultados = tarea()
-                inconsistente = next((r for r in resultados if not r.es_consistente), None)
+                resultados, resultados_graficas = tarea()
+                todos = resultados + resultados_graficas
+                inconsistente = next((r for r in todos if not r.es_consistente), None)
                 if inconsistente is not None:
                     raise ValueError("Inconsistencia detectada: aceptados + rechazados ≠ N.")
-                self._cola_resultados.put(("ok", (resultados, mensaje_final)))
+                self._cola_resultados.put(
+                    ("ok", (resultados, resultados_graficas, mensaje_final))
+                )
             except Exception as ex:
                 self.ultimo_error = f"{type(ex).__name__}: {ex}"
                 print(f"Error en el hilo de simulación:\n{traceback.format_exc()}", file=sys.stderr)
@@ -111,8 +127,9 @@ class ControladorSimulacion:
                 except queue.Empty:
                     break
                 if tipo == "ok":
-                    resultados, mensaje = datos
+                    resultados, resultados_graficas, mensaje = datos
                     self.vista.mostrar_resultados(resultados)
+                    self.vista.mostrar_figuras(resultados_graficas)
                     self.vista.establecer_estado(mensaje)
                 else:
                     self.vista.mostrar_error(datos)

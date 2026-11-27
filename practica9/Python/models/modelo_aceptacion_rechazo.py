@@ -46,6 +46,10 @@ class ResultadoSimulacion:
     media: float
     desviacion: float
     semilla: int | None
+    candidatos_x: np.ndarray
+    candidatos_u: np.ndarray
+    candidatos_mu: np.ndarray
+    aceptados_mask: np.ndarray
 
     @property
     def diferencia_eficiencia(self) -> float:
@@ -82,8 +86,9 @@ class ModeloAceptacionRechazo:
         generador = np.random.default_rng(semilla) if semilla is not None else self._generador
         x = generador.random(candidatos)
         u = generador.random(candidatos)
-        r = np.asarray(distribucion.probabilidad_aceptacion(x), dtype=float)
-        valores_aceptados = x[u <= r]
+        mu = distribucion.constante_m * u
+        aceptados_mask = mu <= np.asarray(distribucion.densidad(x), dtype=float)
+        valores_aceptados = x[aceptados_mask]
 
         aceptados = int(valores_aceptados.size)
         rechazados = candidatos - aceptados
@@ -100,16 +105,32 @@ class ModeloAceptacionRechazo:
             media=float(np.mean(valores_aceptados)) if aceptados else 0.0,
             desviacion=float(np.std(valores_aceptados)) if aceptados else 0.0,
             semilla=semilla,
+            candidatos_x=x,
+            candidatos_u=u,
+            candidatos_mu=mu,
+            aceptados_mask=aceptados_mask,
         )
 
     def ejecutar_experimentos_obligatorios(
-        self, semilla: int | None = None
+        self,
+        semilla: int | None = None,
+        resultado_a_reutilizar: ResultadoSimulacion | None = None,
     ) -> list[ResultadoSimulacion]:
-        return [
-            self.simular(distribucion, candidatos, semilla)
-            for distribucion in Distribucion
-            for candidatos in self.CANTIDADES_OBLIGATORIAS
-        ]
+        resultados: list[ResultadoSimulacion] = []
+        for distribucion in Distribucion:
+            for candidatos in self.CANTIDADES_OBLIGATORIAS:
+                reutilizable = (
+                    resultado_a_reutilizar is not None
+                    and resultado_a_reutilizar.distribucion == distribucion
+                    and resultado_a_reutilizar.candidatos_generados == candidatos
+                    and resultado_a_reutilizar.semilla == semilla
+                )
+                resultados.append(
+                    resultado_a_reutilizar
+                    if reutilizable
+                    else self.simular(distribucion, candidatos, semilla)
+                )
+        return resultados
 
     @staticmethod
     def preparar_histograma(resultado: ResultadoSimulacion, bins: int = 30) -> tuple[np.ndarray, np.ndarray]:

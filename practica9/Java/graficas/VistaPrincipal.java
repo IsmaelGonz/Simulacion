@@ -1,6 +1,7 @@
 package graficas;
 
 import controller.ControladorSimulacion;
+import graficas.FigurasComparativasPanel;
 import models.ModeloAceptacionRechazo;
 import models.ModeloAceptacionRechazo.Distribucion;
 import models.ModeloAceptacionRechazo.Resultado;
@@ -68,6 +69,7 @@ public class VistaPrincipal extends JFrame {
     private final GraficaDensidadPanel graficaDensidad;
     private final GraficaBarrasPanel graficaAceptacion;
     private final GraficaEficienciaPanel graficaEficiencia;
+    private final FigurasComparativasPanel figurasComparativas;
     private final JLabel etiquetaDetalleGrafica;
     private Resultado resultadoActual;
 
@@ -88,6 +90,7 @@ public class VistaPrincipal extends JFrame {
         this.graficaDensidad = new GraficaDensidadPanel();
         this.graficaAceptacion = new GraficaBarrasPanel();
         this.graficaEficiencia = new GraficaEficienciaPanel();
+        this.figurasComparativas = new FigurasComparativasPanel();
         this.etiquetaDetalleGrafica = new JLabel(" ");
         this.resultadoActual = null;
 
@@ -229,6 +232,7 @@ public class VistaPrincipal extends JFrame {
         pestanas.addTab("Densidad e histograma", graficaDensidad);
         pestanas.addTab("Aceptados y rechazados", graficaAceptacion);
         pestanas.addTab("Comparación de eficiencia", graficaEficiencia);
+        pestanas.addTab("Figuras 2x / 3x² (6 paneles)", figurasComparativas);
         SingleSelectionModel modeloSeleccion = pestanas.getModel();
 
         panel.add(titulo, BorderLayout.NORTH);
@@ -298,6 +302,15 @@ public class VistaPrincipal extends JFrame {
         mostrarDetalle(resultadoActual);
     }
 
+    public void mostrarFiguras(List<Resultado> resultados) {
+        try {
+            figurasComparativas.setResultados(resultados);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            mostrarError("No se pudieron generar las figuras comparativas: " + ex.getMessage());
+        }
+    }
+
     public void mostrarDetalle(Resultado resultado) {
         this.resultadoActual = resultado;
         actualizarCarteles(resultado);
@@ -328,6 +341,7 @@ public class VistaPrincipal extends JFrame {
         graficaDensidad.setDatos(null, null, null);
         graficaAceptacion.setDatos(null);
         graficaEficiencia.setResultados(List.of());
+        figurasComparativas.limpiar();
         etiquetaDetalleGrafica.setText(" ");
         repaint();
     }
