@@ -532,8 +532,3 @@ No hay una guía formal (`CONTRIBUTING.md`). Al modificar cualquiera de las dos 
 - [Preguntas de control](Preguntas_control.md)
 - Repositorio de origen: https://github.com/IsmaelGonz/Simulacion.git
 
-### Pendiente de confirmar
-
-- No se encontró archivo `LICENSE`, por lo que la licencia del proyecto queda pendiente de definir.
-- La guía PDF original de la APE 008 no está incluida en el workspace.
-- La versión mínima de JDK no está declarada en un archivo de configuración; JDK 17 o superior es una recomendación basada en las características de lenguaje utilizadas. La versión verificada es JDK 26.0.1.
