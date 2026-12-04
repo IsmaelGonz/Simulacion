@@ -1,0 +1,116 @@
+# Mapa provisional de TEAM.md §3. Las reglas permanecen comentadas.
+# Para activar el archivo, sustituir cada @<USUARIO_GITHUB_Ix> por
+# la cuenta real con acceso Write y retirar el comentario de la regla.
+# Algunas rutas corresponden a tareas futuras de TASKS.md.
+
+# I1 · Esqueleto, CI, validación, Uniforme, Triangular y simulación individual
+# /app.py @<USUARIO_GITHUB_I1>
+# /pyproject.toml @<USUARIO_GITHUB_I1>
+# /requirements.txt @<USUARIO_GITHUB_I1>
+# /.gitignore @<USUARIO_GITHUB_I1>
+# /.github/workflows/ci.yml @<USUARIO_GITHUB_I1>
+# /simulador/core/params.py @<USUARIO_GITHUB_I1>
+# /simulador/distributions/uniform.py @<USUARIO_GITHUB_I1>
+# /simulador/distributions/triangular.py @<USUARIO_GITHUB_I1>
+# /simulador/ui/components.py @<USUARIO_GITHUB_I1>
+# /simulador/ui/window.py @<USUARIO_GITHUB_I1>
+# /simulador/ui/style.py @<USUARIO_GITHUB_I1>
+# /simulador/ui/tasks.py @<USUARIO_GITHUB_I1>
+# /simulador/ui/pages/individual.py @<USUARIO_GITHUB_I1>
+# /docs/matematica/uniform.md @<USUARIO_GITHUB_I1>
+# /docs/matematica/triangular.md @<USUARIO_GITHUB_I1>
+# /docs/informe/01-integrante1.md @<USUARIO_GITHUB_I1>
+# /tests/test_smoke.py @<USUARIO_GITHUB_I1>
+# /tests/core/test_params.py @<USUARIO_GITHUB_I1>
+# /tests/distributions/test_uniform.py @<USUARIO_GITHUB_I1>
+# /tests/distributions/test_triangular.py @<USUARIO_GITHUB_I1>
+# /tests/ui/test_individual.py @<USUARIO_GITHUB_I1>
+
+# I2 · Contratos, Beta, Johnson SU, aceptación-rechazo y servicio de simulación
+# /simulador/core/contracts.py @<USUARIO_GITHUB_I2>
+# /simulador/distributions/beta.py @<USUARIO_GITHUB_I2>
+# /simulador/distributions/johnson.py @<USUARIO_GITHUB_I2>
+# /simulador/sampling/acceptance_rejection.py @<USUARIO_GITHUB_I2>
+# /simulador/services/simulation.py @<USUARIO_GITHUB_I2>
+# /simulador/ui/pages/acceptance_rejection.py @<USUARIO_GITHUB_I2>
+# /docs/matematica/beta.md @<USUARIO_GITHUB_I2>
+# /docs/matematica/johnson.md @<USUARIO_GITHUB_I2>
+# /docs/matematica/acceptance_rejection.md @<USUARIO_GITHUB_I2>
+# /docs/informe/02-integrante2.md @<USUARIO_GITHUB_I2>
+# /tests/core/test_contracts.py @<USUARIO_GITHUB_I2>
+# /tests/distributions/test_beta.py @<USUARIO_GITHUB_I2>
+# /tests/distributions/test_johnson.py @<USUARIO_GITHUB_I2>
+# /tests/sampling/test_acceptance_rejection.py @<USUARIO_GITHUB_I2>
+# /tests/services/test_simulation.py @<USUARIO_GITHUB_I2>
+# /tests/ui/test_acceptance_rejection.py @<USUARIO_GITHUB_I2>
+
+# I3 · Registro, dobles, conformidad, Erlang, Gamma, estadísticas e interpretación
+# /simulador/core/registry.py @<USUARIO_GITHUB_I3>
+# /simulador/distributions/erlang.py @<USUARIO_GITHUB_I3>
+# /simulador/distributions/gamma.py @<USUARIO_GITHUB_I3>
+# /simulador/stats/engine.py @<USUARIO_GITHUB_I3>
+# /simulador/services/interpretation.py @<USUARIO_GITHUB_I3>
+# /simulador/ui/pages/applications.py @<USUARIO_GITHUB_I3>
+# /docs/matematica/erlang.md @<USUARIO_GITHUB_I3>
+# /docs/matematica/gamma.md @<USUARIO_GITHUB_I3>
+# /docs/matematica/estadistica.md @<USUARIO_GITHUB_I3>
+# /docs/informe/03-integrante3.md @<USUARIO_GITHUB_I3>
+# /tests/fakes.py @<USUARIO_GITHUB_I3>
+# /tests/conftest.py @<USUARIO_GITHUB_I3>
+# /tests/contract/ @<USUARIO_GITHUB_I3>
+# /tests/core/test_registry.py @<USUARIO_GITHUB_I3>
+# /tests/distributions/test_erlang.py @<USUARIO_GITHUB_I3>
+# /tests/distributions/test_gamma.py @<USUARIO_GITHUB_I3>
+# /tests/stats/test_engine.py @<USUARIO_GITHUB_I3>
+# /tests/services/test_interpretation.py @<USUARIO_GITHUB_I3>
+# /tests/ui/test_applications.py @<USUARIO_GITHUB_I3>
+
+# I4 · Semillas, Exponencial, Poisson, estilo, gráficos y página de comparación
+# /simulador/core/seeds.py @<USUARIO_GITHUB_I4>
+# /simulador/distributions/exponential.py @<USUARIO_GITHUB_I4>
+# /simulador/distributions/poisson.py @<USUARIO_GITHUB_I4>
+# /simulador/plots/style.py @<USUARIO_GITHUB_I4>
+# /simulador/plots/distribution_plot.py @<USUARIO_GITHUB_I4>
+# /simulador/plots/grid.py @<USUARIO_GITHUB_I4>
+# /simulador/ui/pages/comparison.py @<USUARIO_GITHUB_I4>
+# /docs/matematica/exponential.md @<USUARIO_GITHUB_I4>
+# /docs/matematica/poisson.md @<USUARIO_GITHUB_I4>
+# /docs/informe/04-integrante4.md @<USUARIO_GITHUB_I4>
+# /tests/core/test_seeds.py @<USUARIO_GITHUB_I4>
+# /tests/distributions/test_exponential.py @<USUARIO_GITHUB_I4>
+# /tests/distributions/test_poisson.py @<USUARIO_GITHUB_I4>
+# /tests/plots/test_style.py @<USUARIO_GITHUB_I4>
+# /tests/plots/test_distribution_plot.py @<USUARIO_GITHUB_I4>
+# /tests/plots/test_grid.py @<USUARIO_GITHUB_I4>
+# /tests/ui/test_comparison.py @<USUARIO_GITHUB_I4>
+
+# I5 · Normal, comparación, convergencia, exportación y documentación colaborativa
+# /README.md @<USUARIO_GITHUB_I5>
+# /CONTRIBUTING.md @<USUARIO_GITHUB_I5>
+# /.github/pull_request_template.md @<USUARIO_GITHUB_I5>
+# /.github/ISSUE_TEMPLATE/ @<USUARIO_GITHUB_I5>
+# /.github/CODEOWNERS @<USUARIO_GITHUB_I5>
+# /simulador/distributions/normal.py @<USUARIO_GITHUB_I5>
+# /simulador/services/comparison.py @<USUARIO_GITHUB_I5>
+# /simulador/services/convergence.py @<USUARIO_GITHUB_I5>
+# /simulador/services/export.py @<USUARIO_GITHUB_I5>
+# /simulador/plots/convergence_plot.py @<USUARIO_GITHUB_I5>
+# /simulador/ui/pages/convergence.py @<USUARIO_GITHUB_I5>
+# /scripts/generar_evidencias.py @<USUARIO_GITHUB_I5>
+# /docs/matematica/README.md @<USUARIO_GITHUB_I5>
+# /docs/matematica/normal.md @<USUARIO_GITHUB_I5>
+# /docs/informe/README.md @<USUARIO_GITHUB_I5>
+# /docs/informe/05-integrante5.md @<USUARIO_GITHUB_I5>
+# /docs/informe/informe.md @<USUARIO_GITHUB_I5>
+# /tests/distributions/test_normal.py @<USUARIO_GITHUB_I5>
+# /tests/services/test_comparison.py @<USUARIO_GITHUB_I5>
+# /tests/services/test_convergence.py @<USUARIO_GITHUB_I5>
+# /tests/services/test_export.py @<USUARIO_GITHUB_I5>
+# /tests/plots/test_convergence_plot.py @<USUARIO_GITHUB_I5>
+# /tests/ui/test_convergence.py @<USUARIO_GITHUB_I5>
+
+# Equipo · Planificación por RFC según TEAM.md §6
+# /docs/SPEC.md @<USUARIO_GITHUB_I1> @<USUARIO_GITHUB_I2> @<USUARIO_GITHUB_I3> @<USUARIO_GITHUB_I4> @<USUARIO_GITHUB_I5>
+# /docs/PLAN.md @<USUARIO_GITHUB_I1> @<USUARIO_GITHUB_I2> @<USUARIO_GITHUB_I3> @<USUARIO_GITHUB_I4> @<USUARIO_GITHUB_I5>
+# /docs/TASKS.md @<USUARIO_GITHUB_I1> @<USUARIO_GITHUB_I2> @<USUARIO_GITHUB_I3> @<USUARIO_GITHUB_I4> @<USUARIO_GITHUB_I5>
+# /docs/TEAM.md @<USUARIO_GITHUB_I1> @<USUARIO_GITHUB_I2> @<USUARIO_GITHUB_I3> @<USUARIO_GITHUB_I4> @<USUARIO_GITHUB_I5>
