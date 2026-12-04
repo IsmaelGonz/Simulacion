@@ -409,9 +409,3 @@ No existe un archivo `CONTRIBUTING.md` ni una política formal. Los cambios debe
 
 No hay archivo `LICENSE` ni declaración de licencia o autoría dentro de `practica9/`. El repositorio contenedor está asociado a la cuenta `IsmaelGonz`.
 
-### Datos pendientes de confirmar
-
-- Guía PDF de la Práctica 9: no se encontró en el workspace; las fórmulas y requisitos documentados proceden del código y de la documentación previa del proyecto.
-- Publicación de `practica9/` en el remoto configurado: el directorio figura como no versionado en el estado actual.
-- Licencia y autoría formal.
-- Compilación con Maven: no hay `pom.xml` y Maven no estaba disponible en el entorno de verificación; no se afirma compatibilidad con Maven.
