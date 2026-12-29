@@ -25,7 +25,13 @@ import pandas as pd
 from chi_square import chi_square_rows, format_chi_square_report, run_chi_square
 from kolmogorov_smirnov import format_ks_report, run_ks
 from lcg import Lcg, LcgParameters, sample_text
-from plots import plot_chi_square, plot_histogram, plot_ks
+from monte_carlo_pi import (
+    export_csv as export_pi_csv,
+    export_json as export_pi_json,
+    print_report as print_pi_report,
+    run_benchmark as run_pi_benchmark,
+)
+from plots import plot_chi_square, plot_histogram, plot_ks, plot_pi_convergence
 
 PYTHON_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = PYTHON_DIR.parent
@@ -162,7 +168,7 @@ def run_all(verbose: bool = True) -> Dict:
     }
 
 
-def run_comparison_script(reuse: bool = False, skip_python: bool = False) -> int:
+def run_comparison_script(reuse: bool = False, skip_python: bool = False, monte_carlo: bool = False) -> int:
     script = PROJECT_ROOT / "Python" / "comparacion_resultados.py"
     if not script.exists():
         print("No se encontro comparacion_resultados.py.")
@@ -172,6 +178,8 @@ def run_comparison_script(reuse: bool = False, skip_python: bool = False) -> int
         command.append("--reuse")
     if skip_python:
         command.append("--skip-python")
+    if monte_carlo:
+        command.append("--monte-carlo")
     return subprocess.call(command, cwd=str(PROJECT_ROOT))
 
 
@@ -181,6 +189,24 @@ def _load_generated_values() -> List[float]:
         return generate_sequence(DEFAULT_N, save=True)["values"]
     frame = pd.read_csv(path)
     return frame["u"].astype(float).tolist()
+
+
+def run_pi_benchmark_and_export(verbose: bool = True) -> Dict:
+    ensure_directories()
+    results = run_pi_benchmark()
+    export_pi_csv(results, DATA_DIR / "python_monte_carlo_pi.csv")
+    export_pi_json(results, DATA_DIR / "python_monte_carlo_pi.json")
+    (PROJECT_ROOT / "resultados" / "graficas").mkdir(parents=True, exist_ok=True)
+    plot_pi_convergence(results["resultados"], results["pi_real"],
+                        PROJECT_ROOT / "resultados" / "graficas" / "convergencia_pi.png")
+    if verbose:
+        print_pi_report(results)
+        print()
+        print("Archivos generados:")
+        print(" -", DATA_DIR / "python_monte_carlo_pi.csv")
+        print(" -", DATA_DIR / "python_monte_carlo_pi.json")
+        print(" -", PROJECT_ROOT / "resultados" / "graficas" / "convergencia_pi.png")
+    return results
 
 
 def interactive_menu() -> None:
@@ -196,6 +222,7 @@ def interactive_menu() -> None:
         print("4. Ejecutar comparacion Python vs Java")
         print("5. Generar todas las pruebas y resultados")
         print("6. Salir")
+        print("7. Ejecutar estimacion de pi y comparar tiempos Python vs Java")
 
         option = input("Seleccione una opcion: ").strip()
         if option == "1":
@@ -221,6 +248,11 @@ def interactive_menu() -> None:
         elif option == "6":
             print("Hasta luego.")
             break
+        elif option == "7":
+            run_pi_benchmark_and_export(verbose=True)
+            print()
+            print("Comparando benchmark Monte Carlo Python vs Java y generando tabla...")
+            run_comparison_script(monte_carlo=True)
         else:
             print("Opcion no valida.")
 
@@ -233,12 +265,14 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument("--chi", action="store_true", help="ejecutar Chi-cuadrado")
     parser.add_argument("--ks", action="store_true", help="ejecutar Kolmogorov-Smirnov")
     parser.add_argument("--compare", action="store_true", help="comparar Python vs Java")
+    parser.add_argument("--benchmark-pi", action="store_true",
+                        help="ejecutar estimacion de pi por Monte Carlo y medir tiempos")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_argument_parser().parse_args(argv)
-    if not any([args.all, args.generate is not None, args.chi, args.ks, args.compare]):
+    if not any([args.all, args.generate is not None, args.chi, args.ks, args.compare, args.benchmark_pi]):
         interactive_menu()
         return 0
 
@@ -255,6 +289,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.ks:
         values = _load_generated_values()
         print(format_ks_report(run_ks(values)))
+    if args.benchmark_pi:
+        run_pi_benchmark_and_export(verbose=True)
     if args.compare:
         return run_comparison_script()
     return 0

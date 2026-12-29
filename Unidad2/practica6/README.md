@@ -339,6 +339,60 @@ No hay una URL ni un servidor web. La interacción se realiza por **consola** y 
 
 ---
 
+
+
+### Estimacion de pi mediante Monte Carlo
+
+#### Fundamento matematico
+Se inscribe un cuarto de circulo de radio 1 en un cuadrado unitario. Al generar puntos uniformes `(x, y)` en `[0,1) x [0,1)`, la proporcion de puntos que caen dentro del cuarto de circulo aproxima `pi/4`:
+
+`pi_estimado = 4 * (puntos_dentro / total_puntos)`
+
+Un punto pertenece al cuarto de circulo cuando `x^2 + y^2 <= 1`.
+
+#### Uso del LCG y precision
+- Se reutiliza el LCG existente (`Lcg`/`Lcg.java`) con los mismos parametros: semilla `12345`, `a=1664525`, `c=1013904223`, `m=2^32`.
+- Para `N` puntos se generan `2N` estados del LCG (dos por punto), en el mismo orden: primer estado = `x`, segundo = `y`.
+- La semilla se reinicia antes de cada ejecucion/medicion.
+- Para evitar diferencias de precision entre lenguajes, la pertenencia se evalua con enteros: `X^2 + Y^2 <= M^2` (Python usa enteros de precision arbitraria; Java usa `BigInteger`). El conteo de puntos dentro es exacto y coincide entre lenguajes.
+
+#### Tamanos de muestra
+`N = 1 000, 10 000, 100 000, 1 000 000` puntos (2N valores pseudoaleatorios cada uno).
+
+#### Error absoluto
+`Error = |pi_real - pi_estimado|`, con `pi_real = 3.141592653589793`.
+
+#### Medicion de tiempos
+- Python: `time.perf_counter_ns()`; Java: `System.nanoTime()`.
+- 1 repeticion de calentamiento (no medida) + 5 repeticiones medidas por cada `N`.
+- Se reinicia la semilla en cada repeticion.
+- Se mide unicamente la generacion de estados del LCG y el calculo de pertenencia; se excluyen E/S, CSV/JSON, graficas y compilacion.
+- Se reporta la mediana de las 5 repeticiones (en segundos). Los 5 tiempos individuales se guardan en `resultados/mediciones_detalladas.json`.
+- Los tiempos son mediciones experimentales y pueden variar segun equipo/entorno (en Java influyen JIT/calentamiento de JVM).
+
+#### Archivos generados
+- `Python/resultados/datos/python_monte_carlo_pi.csv` y `.json`
+- `Java/resultados/datos/java_monte_carlo_pi.csv` y `.json`
+- `resultados/tabla_resultados_esperados.csv` (consolidado)
+- `resultados/tabla_resultados_esperados.md` (tabla lista para el reporte)
+- `resultados/mediciones_detalladas.json` (tiempos individuales, entorno, parametros)
+- `resultados/graficas/convergencia_pi.png` (convergencia de pi)
+
+#### Comandos
+```powershell
+# Solo Python (genera CSV/JSON Python y grafica de convergencia)
+py Python\main.py --benchmark-pi
+
+# Solo Java
+javac -encoding UTF-8 -d Java\out Java\src\ape006\*.java
+java -cp Java\out ape006.Main --benchmark-pi
+
+# Experimento completo + comparacion + tabla final (recomendado)
+py Python\comparacion_resultados.py --monte-carlo
+```
+
+La tabla consolidada se genera automaticamente en `resultados/tabla_resultados_esperados.md` a partir de ejecuciones reales.
+
 ## 6. Estructura del proyecto
 
 ```text
@@ -400,6 +454,7 @@ practica6/
 | `Python/kolmogorov_smirnov.py` | Prueba KS y puntos de la ECDF |
 | `Python/plots.py` | Histograma y gráficas de ambas pruebas con Matplotlib |
 | `Python/comparacion_resultados.py` | Ejecuta Python y Java, y compara sus resultados |
+| `Python/monte_carlo_pi.py` | Estimacion de pi por Monte Carlo y medicion de tiempos |
 | `Python/tests_validacion.py` | Pruebas controladas con `unittest` |
 | `Python/requirements.txt` | Dependencias de Python |
 | `Python/resultados/` | Salidas generadas por la implementación Python |

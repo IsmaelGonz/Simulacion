@@ -85,3 +85,26 @@ def plot_ks(values: Sequence[float], result: Dict, path: Path) -> None:
     ax.legend(loc="lower right")
     _save(fig, path)
 
+
+def plot_pi_convergence(results: Sequence[Dict], pi_real: float, path: Path) -> None:
+    """Grafica de convergencia de la estimacion de pi por tamanos de muestra."""
+    sizes = [row["n"] for row in results]
+    estimates = [row["pi_estimado"] for row in results]
+
+    fig, ax = plt.subplots(figsize=(9, 5.5))
+    ax.plot(sizes, estimates, marker="o", linewidth=1.8, color="#2563eb",
+            label="Pi estimado (Monte Carlo)")
+    ax.axhline(pi_real, color="#dc2626", linewidth=1.8, linestyle="--",
+               label=f"Pi real = {pi_real:.10f}")
+    ax.set_xscale("log")
+    ax.set_xticks(sizes)
+    ax.get_xaxis().set_major_formatter(plt.ScalarFormatter())
+    ax.set_title("Convergencia de la estimacion de pi por Monte Carlo")
+    ax.set_xlabel("Cantidad de puntos (N)")
+    ax.set_ylabel("Valor estimado de pi")
+    ax.grid(alpha=0.25, which="both")
+    ax.legend(loc="best")
+    for size, estimate in zip(sizes, estimates):
+        ax.annotate(f"{estimate:.6f}", (size, estimate), textcoords="offset points",
+                    xytext=(0, 8), ha="center", fontsize=8)
+    _save(fig, path)

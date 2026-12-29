@@ -1,0 +1,68 @@
+{
+  "lenguaje": "Java",
+  "metodo": "Monte Carlo",
+  "parametros_lcg": {
+    "semilla": 12345,
+    "multiplicador": 1664525,
+    "incremento": 1013904223,
+    "modulo": 4294967296
+  },
+  "pi_real": 3.141592653589793,
+  "tamanos_muestra": [1000, 10000, 100000, 1000000],
+  "repeticiones_calentamiento": 1,
+  "repeticiones_medidas": 5,
+  "metodologia_tiempo": "Se realizo 1 calentamiento no medido y 5 repeticiones medidas por N. En cada repeticion se reinicio la semilla del LCG. Se midio unicamente la generacion de estados y el calculo de pertenencia al cuarto de circulo con System.nanoTime(); se excluyeron E/S, graficas y construccion de reportes. Se reporta la mediana en segundos.",
+  "resultados": [
+    {
+      "n": 1000,
+      "puntos_dentro_circulo": 793,
+      "total_puntos": 1000,
+      "pi_estimado": 3.172,
+      "error_absoluto": 0.030407346410207037,
+      "tiempos_individuales_s": [9.926E-4,8.007E-4,5.815E-4,3.919E-4,4.017E-4],
+      "mediana_s": 5.815E-4,
+      "repeticiones_calentamiento": 1,
+      "repeticiones_medidas": 5
+    },
+    {
+      "n": 10000,
+      "puntos_dentro_circulo": 7897,
+      "total_puntos": 10000,
+      "pi_estimado": 3.1588,
+      "error_absoluto": 0.017207346410206714,
+      "tiempos_individuales_s": [0.0044528,0.0030301,0.0028657,0.002761,0.0021272],
+      "mediana_s": 0.0028657,
+      "repeticiones_calentamiento": 1,
+      "repeticiones_medidas": 5
+    },
+    {
+      "n": 100000,
+      "puntos_dentro_circulo": 78527,
+      "total_puntos": 100000,
+      "pi_estimado": 3.14108,
+      "error_absoluto": 5.126535897930218E-4,
+      "tiempos_individuales_s": [0.0184279,0.01964,0.0109678,0.0140118,0.008593],
+      "mediana_s": 0.0140118,
+      "repeticiones_calentamiento": 1,
+      "repeticiones_medidas": 5
+    },
+    {
+      "n": 1000000,
+      "puntos_dentro_circulo": 785664,
+      "total_puntos": 1000000,
+      "pi_estimado": 3.142656,
+      "error_absoluto": 0.001063346410207,
+      "tiempos_individuales_s": [0.0464334,0.0472163,0.0497684,0.0676915,0.1022595],
+      "mediana_s": 0.0497684,
+      "repeticiones_calentamiento": 1,
+      "repeticiones_medidas": 5
+    }
+  ],
+  "entorno": {
+    "java_version": "26.0.1",
+    "java_vendor": "Oracle Corporation",
+    "os": "Windows 11 10.0",
+    "os_arch": "amd64"
+  },
+  "fecha_utc": "2026-12-29T02:34:32.275473300Z"
+}

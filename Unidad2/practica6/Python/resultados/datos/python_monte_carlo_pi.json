@@ -1,0 +1,97 @@
+{
+  "lenguaje": "Python",
+  "metodo": "Monte Carlo",
+  "parametros_lcg": {
+    "semilla": 12345,
+    "multiplicador": 1664525,
+    "incremento": 1013904223,
+    "modulo": 4294967296
+  },
+  "pi_real": 3.141592653589793,
+  "tamanos_muestra": [
+    1000,
+    10000,
+    100000,
+    1000000
+  ],
+  "repeticiones_calentamiento": 1,
+  "repeticiones_medidas": 5,
+  "metodologia_tiempo": "Se realizo 1 calentamiento no medido y 5 repeticiones medidas por N. En cada repeticion se reinicio la semilla del LCG. Se midio unicamente la generacion de estados y el calculo de pertenencia al cuarto de circulo con time.perf_counter_ns(); se excluyeron E/S, graficas y construccion de reportes. Se reporta la mediana en segundos.",
+  "resultados": [
+    {
+      "n": 1000,
+      "puntos_dentro_circulo": 793,
+      "total_puntos": 1000,
+      "pi_estimado": 3.172,
+      "error_absoluto": 0.030407346410207037,
+      "tiempos_individuales_s": [
+        0.0004252,
+        0.0004216,
+        0.0004162,
+        0.0004221,
+        0.0004289
+      ],
+      "mediana_s": 0.0004221,
+      "repeticiones_calentamiento": 1,
+      "repeticiones_medidas": 5
+    },
+    {
+      "n": 10000,
+      "puntos_dentro_circulo": 7897,
+      "total_puntos": 10000,
+      "pi_estimado": 3.1588,
+      "error_absoluto": 0.017207346410206714,
+      "tiempos_individuales_s": [
+        0.0043177,
+        0.0043457,
+        0.0041814,
+        0.0042039,
+        0.0042959
+      ],
+      "mediana_s": 0.0042959,
+      "repeticiones_calentamiento": 1,
+      "repeticiones_medidas": 5
+    },
+    {
+      "n": 100000,
+      "puntos_dentro_circulo": 78527,
+      "total_puntos": 100000,
+      "pi_estimado": 3.14108,
+      "error_absoluto": 0.0005126535897930218,
+      "tiempos_individuales_s": [
+        0.0425106,
+        0.0447832,
+        0.0429164,
+        0.0445677,
+        0.043329
+      ],
+      "mediana_s": 0.043329,
+      "repeticiones_calentamiento": 1,
+      "repeticiones_medidas": 5
+    },
+    {
+      "n": 1000000,
+      "puntos_dentro_circulo": 785664,
+      "total_puntos": 1000000,
+      "pi_estimado": 3.142656,
+      "error_absoluto": 0.001063346410207,
+      "tiempos_individuales_s": [
+        0.4269686,
+        0.4345367,
+        0.4244939,
+        0.438312,
+        0.4278704
+      ],
+      "mediana_s": 0.4278704,
+      "repeticiones_calentamiento": 1,
+      "repeticiones_medidas": 5
+    }
+  ],
+  "entorno": {
+    "python": "3.14.6",
+    "plataforma": "Windows-11-10.0.26300-SP0",
+    "maquina": "AMD64",
+    "procesador": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD"
+  },
+  "fecha_utc": "2026-12-29T02:34:29.238344+00:00"
+}

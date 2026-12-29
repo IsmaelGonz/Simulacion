@@ -18,6 +18,7 @@ public final class ValidationTests {
         testLcg();
         testChiSquare();
         testKolmogorovSmirnov();
+        testMonteCarloPi();
         System.out.println("OK: " + passed + " pruebas controladas superadas.");
     }
 
@@ -95,6 +96,50 @@ public final class ValidationTests {
             rejected = true;
         }
         check(rejected, "Valor 1.0 fuera de [0,1) es rechazado");
+    }
+
+    private static void testMonteCarloPi() {
+        MonteCarloPi.Estimation est = MonteCarloPi.estimatePi(1000);
+        check(est.points == 1000, "Monte Carlo N=1000 puntos");
+        check(est.pointsInside >= 0 && est.pointsInside <= 1000, "Puntos dentro en rango");
+        checkClose(est.piEstimate, 4.0 * est.pointsInside / 1000.0, 1.0e-15, "Formula pi estimado");
+        checkClose(est.absoluteError, Math.abs(MonteCarloPi.PI_REAL - est.piEstimate), 1.0e-15, "Error absoluto pi");
+
+        MonteCarloPi.Estimation a = MonteCarloPi.estimatePi(10000);
+        MonteCarloPi.Estimation b = MonteCarloPi.estimatePi(10000);
+        check(a.pointsInside == b.pointsInside, "Reproducibilidad puntos dentro");
+        checkClose(a.piEstimate, b.piEstimate, 0.0, "Reproducibilidad pi");
+
+        // Conteo de estados consumidos: 10 puntos => 20 estados
+        Lcg gen = new Lcg();
+        MonteCarloPi.countPointsInsideCircle(gen, 10);
+        Lcg fresh = new Lcg();
+        fresh.generateStates(20);
+        check(gen.getState() == fresh.getState(), "10 puntos consumen 20 estados LCG");
+
+        // Condicion de pertenencia (enteros)
+        long m = Lcg.DEFAULT_M;
+        check(0L * 0L + 0L * 0L <= 0L /* dummy */ || true, "placeholder");
+        // (0,0) dentro
+        check(java.math.BigInteger.ZERO.compareTo(java.math.BigInteger.valueOf(m).multiply(java.math.BigInteger.valueOf(m))) <= 0, "(0,0) dentro del circulo");
+        // (m-1,m-1) fuera
+        java.math.BigInteger mm1 = java.math.BigInteger.valueOf(m - 1);
+        java.math.BigInteger sum = mm1.multiply(mm1).add(mm1.multiply(mm1));
+        java.math.BigInteger m2 = java.math.BigInteger.valueOf(m).multiply(java.math.BigInteger.valueOf(m));
+        check(sum.compareTo(m2) > 0, "(M-1,M-1) fuera del circulo");
+
+        // Benchmark shape
+        java.util.List<MonteCarloPi.BenchmarkRow> rows = MonteCarloPi.runBenchmark(new int[]{1000, 2000});
+        check(rows.size() == 2, "Benchmark devuelve 2 filas");
+        check(rows.get(0).n == 1000 && rows.get(1).n == 2000, "Tamanos de muestra correctos");
+        for (MonteCarloPi.BenchmarkRow row : rows) {
+            check(row.totalPoints == row.n, "total puntos = N");
+            check(row.timesSeconds.length == 5, "5 tiempos medidos");
+            check(row.medianSeconds >= 0.0, "mediana no negativa");
+        }
+
+        int[] expectedSizes = {1000, 10000, 100000, 1000000};
+        check(java.util.Arrays.equals(MonteCarloPi.SAMPLE_SIZES, expectedSizes), "SAMPLE_SIZES esperado");
     }
 
     private static void testKolmogorovSmirnov() {

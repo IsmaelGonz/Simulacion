@@ -90,6 +90,10 @@ public final class Main {
                     ResultsComparator.compareAndReport(projectRoot, true);
                     executed = true;
                     break;
+                case "--benchmark-pi":
+                    runMonteCarloBenchmark(true);
+                    executed = true;
+                    break;
                 case "--help":
                     printHelp();
                     executed = true;
@@ -112,6 +116,7 @@ public final class Main {
         System.out.println("  --chi              Ejecutar Chi-cuadrado");
         System.out.println("  --ks               Ejecutar Kolmogorov-Smirnov");
         System.out.println("  --compare          Comparar resultados Python vs Java");
+        System.out.println("  --benchmark-pi     Estimar pi por Monte Carlo y medir tiempos");
     }
 
     private static void ensureDirectories() throws IOException {
@@ -286,6 +291,17 @@ public final class Main {
         return sb.toString();
     }
 
+    private static void runMonteCarloBenchmark(boolean verbose) throws IOException {
+        ensureDirectories();
+        java.util.List<MonteCarloPi.BenchmarkRow> rows = MonteCarloPi.runBenchmark();
+        MonteCarloPi.exportCsv(rows, dataDir.resolve("java_monte_carlo_pi.csv"));
+        MonteCarloPi.exportJson(rows, dataDir.resolve("java_monte_carlo_pi.json"));
+        if (verbose) {
+            System.out.print(MonteCarloPi.formatReport(rows));
+            System.out.println("Archivos generados en: " + dataDir);
+        }
+    }
+
     private static void interactiveMenu() throws Exception {
         Scanner scanner = new Scanner(System.in);
         double[] currentValues = null;
@@ -300,6 +316,7 @@ public final class Main {
             System.out.println("4. Ejecutar comparacion Python vs Java");
             System.out.println("5. Generar todas las pruebas y resultados");
             System.out.println("6. Salir");
+            System.out.println("7. Ejecutar estimacion de pi y comparar tiempos Python vs Java");
             System.out.print("Seleccione una opcion: ");
             String option = scanner.nextLine().trim();
 
@@ -335,6 +352,9 @@ public final class Main {
                     System.out.println("Hasta luego.");
                     scanner.close();
                     return;
+                case "7":
+                    runMonteCarloBenchmark(true);
+                    break;
                 default:
                     System.out.println("Opcion no valida.");
             }

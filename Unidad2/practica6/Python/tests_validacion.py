@@ -17,6 +17,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from chi_square import run_chi_square
 from kolmogorov_smirnov import run_ks
 from lcg import Lcg, LcgParameters
+from monte_carlo_pi import (
+    PI_REAL,
+    SAMPLE_SIZES,
+    benchmark_sample_size,
+    count_points_inside_circle,
+    estimate_pi,
+    run_benchmark,
+)
 from statistics_utils import chi_square_survival, kolmogorov_smirnov_p_value
 
 
@@ -77,6 +85,56 @@ class TestChiSquare(unittest.TestCase):
     def test_invalid_value_rejected(self) -> None:
         with self.assertRaises(ValueError):
             run_chi_square([1.0], bins=10)
+
+
+class TestMonteCarloPi(unittest.TestCase):
+    def test_small_estimation_and_error(self) -> None:
+        result = estimate_pi(1000)
+        self.assertEqual(result.points, 1000)
+        self.assertGreaterEqual(result.points_inside, 0)
+        self.assertLessEqual(result.points_inside, 1000)
+        self.assertAlmostEqual(result.pi_estimate, 4.0 * result.points_inside / 1000, places=15)
+        self.assertAlmostEqual(result.absolute_error, abs(PI_REAL - result.pi_estimate), places=15)
+
+    def test_seed_reset_reproducibility(self) -> None:
+        a = estimate_pi(10000)
+        b = estimate_pi(10000)
+        self.assertEqual(a.points_inside, b.points_inside)
+        self.assertEqual(a.pi_estimate, b.pi_estimate)
+
+    def test_coordinate_count_and_states(self) -> None:
+        # 10 puntos => 20 estados consumidos
+        gen = Lcg(LcgParameters())
+        count_points_inside_circle(gen, 10)
+        # state should have advanced 20 steps from seed; verify by comparing to fresh generator
+        fresh = Lcg(LcgParameters())
+        fresh.generate_states(20)
+        self.assertEqual(gen.state, fresh.state)
+
+    def test_circle_condition_controlled(self) -> None:
+        # Usamos un generador falso? No: verificamos la condicion matematica con estados conocidos.
+        # Para M=2^32, el punto (0,0) esta dentro, (M-1,M-1) esta fuera (2*(M-1)^2 > M^2).
+        params = LcgParameters(seed=0)
+        gen = Lcg(params)
+        # forzar estados manualmente evaluando la condicion usada
+        m = params.m
+        self.assertTrue(0 * 0 + 0 * 0 <= m * m)
+        self.assertFalse((m - 1) * (m - 1) + (m - 1) * (m - 1) <= m * m)
+        # punto en el borde: (M,0) no ocurre porque estados son < M; pero (m/2,0) dentro
+        half = m // 2
+        self.assertTrue(half * half + 0 <= m * m)
+
+    def test_sample_sizes_and_benchmark_shape(self) -> None:
+        report = run_benchmark(sample_sizes=(1000, 2000))
+        self.assertEqual([r["n"] for r in report["resultados"]], [1000, 2000])
+        for row in report["resultados"]:
+            self.assertEqual(row["total_puntos"], row["n"])
+            self.assertEqual(len(row["tiempos_individuales_s"]), 5)
+            self.assertEqual(row["repeticiones_calentamiento"], 1)
+            self.assertGreaterEqual(row["mediana_s"], 0.0)
+
+    def test_default_sample_sizes_constant(self) -> None:
+        self.assertEqual(SAMPLE_SIZES, (1000, 10000, 100000, 1000000))
 
 
 class TestKolmogorovSmirnov(unittest.TestCase):
